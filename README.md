@@ -8,6 +8,7 @@ Project_IGS/
 ├── .gitignore                  
 ├── runner.py               // Runs LTSPice circuit with variable parameters and returns graphs with specifications
 ├── Main.tex                // Preamble of the documentation
+├── stfloats.sty            // MikTeX had an issue with stfloats.sty package and therefore does not provide it natively
 ├── Main/                   // Contains all latex files              
 │   ├── Body.tex                // Main part of the documentation
 │   └── ...                     // TikZ figures and tables
