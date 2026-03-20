@@ -1,6 +1,12 @@
 # Designing an intrinsic gain stage with capacitive feedback
 ## Abstract 
 Provides the design of an intrinsic gain stage (IGS) with capacitive feedback according to the gm/ID-methodology. It gives the schematic of the design, optimization approach, comparison discussion and several plots.
+## Requirements 
+- Matlab 
+- LTSpice
+- Python (see file for packages)
+- LaTeX
+- LTSpice in path 
 ## Files
 ```c
 Project_IGS/
