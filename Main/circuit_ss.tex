@@ -1,0 +1,51 @@
+\begin{circuitikz}[american, scale=1.75, yscale=0.65]
+    \ctikzset{
+        sources/scale=0.75,
+        capacitors/scale=0.6,
+        resistors/scale=0.7,
+    }
+    \draw(0,0) node[tlground] {}
+        to[V,l_=$V_{in}$, invert] (0,1)
+        to[C,l=$C_{s}$] (1,1)
+        to[short, -o] (1.25,1) node[right] {$V_{g1}$}
+    ; 
+    \draw(1,1)
+        to[C,l=$C_{gs1}$] (1,0)
+        node[tlground] {}
+    ;
+    \draw(1,1)
+        to[short] (1,1.5)
+        to[C,l=$C_{f}+C_{gd1}$] (2,1.5)
+        to[I,l=$g_{m1}V_{g1}$] (2,0) node[tlground] {}
+        to[open] (3,0) node[tlground] {} 
+        to[R,l_=$r_{o1}$] (3,1.5)
+        to[short] (2,1.5)
+    ;
+    \draw(3,1.5) 
+        to[R,l_=$r_{o2}$] (3,3)
+        node[tlground, yscale=-1] {}
+    ;
+    \draw(3,1.5)
+        to[short] (3.75,1.5)
+        to[C, l_=$C_{db2}$] +(0,1.5)
+        node[tlground, yscale=-1] {}
+    ; 
+    \draw(3.75,1.5)
+        to[C,l=$C_{db1}$] +(0,-1.5)
+        node[tlground] {}
+    ; 
+    \draw(3.75,1.5)
+        to[short] (4.5,1.5)
+        to[C,l=$C_{L}$] (4.5,0)
+        node[tlground] {}
+    ;
+    \draw(4.5,1.5)
+        to[short, -o] +(0.25,0)
+        node[above] {$V_{o}$}
+    ;
+    \draw(2,1.5)
+        to[C,l_=$C_{gd2}$] (2,3)
+        node[tlground, yscale=-1] {}
+    ;
+
+\end{circuitikz}

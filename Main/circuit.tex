@@ -1,0 +1,32 @@
+\begin{circuitikz}[american, yscale=0.9]
+    \ctikzset{
+        capacitors/scale=0.6,
+        sources/scale=0.9,
+        grounds/scale=0.8,
+        transistors/scale=0.9,
+    }
+    \draw(0,0) node[tlground] {}
+        to[I,l=$I_{d}$] (0,2)
+        node(m3)[pmos, anchor=D, xscale=-1] {\ctikzflipx{$M_{3}$}}
+        -| (m3.G)
+        to[short] +(3,0)
+        node(m2)[pmos, anchor=G] {$M_{2}$}
+    ; 
+    \draw(m3.S)--(m2.S) node[midway, vcc] {$V_{DD}$};
+    \draw(m2.D)--+(0,-0.5) node(m1)[nmos, anchor=D] {$M_{1}$};
+    \draw(m1.G)
+        to[short] ++(-0.75,0) coordinate(con)
+        to[C,l=$C_{s}$, -o] +(-1.5,0) node[left] {$V_{in}$};
+    \draw(m2.D)++(0,-0.25) coordinate(mid)
+        to[C,l_=$C_{f}$] (mid -| con)
+        to[short] (con)
+    ;
+    \draw(m1.S) node[tlground] {};
+    \draw(mid) 
+        to[short] ++(1,0) coordinate(vo)
+        to[C,l=$C_{L}$] (vo |- m1.S) node[tlground] {}
+    ;
+    \draw(vo) to[short, -o] +(0.5,0) node[right] {$v_{o}$};
+        
+
+\end{circuitikz}

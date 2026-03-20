@@ -1,0 +1,39 @@
+\usetikzlibrary{shapes.geometric, arrows}
+\tikzstyle{block} = [rectangle, rounded corners,
+minimum width=3cm,
+minimum height=1cm,
+draw,
+align=center,
+text width=2.75cm]
+
+\begin{tikzpicture}[transform shape, every node/.append style={}, node distance = 2cm, yscale=0.85]
+    \node(start) [block, minimum width=6.25cm, text width=6cm] {Feedback factor and loading capacitance \\ \footnotesize From gain, CR and noise};
+    \node(lengt) [block, anchor=north west] at ($(start.south west)+(0,-0.5)$) {Channel length \\ \footnotesize From static error};
+    \draw[stealth-](start.north)++(+0.0,0) -- +(0,0.5) node[above] {$\alpha$}; 
+    \draw[stealth-](start.north)++(+1.0,0) -- +(0,0.5) node[above] {$\gamma$}; 
+    \draw[stealth-](start.north)++(-1.0,0) -- +(0,0.5) node[above] {$CR$}; 
+    \draw[stealth-](start.west) ++(+0.0,0) -- +(-0.5,0) node[left] {$\overline{V_{n}^{2}}$};
+
+    \node (caps) at ($(start.south east)+(0,-0.5)$) [block, anchor=north east] {Capacitors \\ \footnotesize Determine capacitors};
+    
+    \draw[stealth-](caps.north) --+(0,0.5);
+    \draw[stealth-](lengt.north) --+(0,0.5);
+    \draw[stealth-](lengt.west)++(0,0.25) --+(-0.5,0) node[left] {$\epsilon_{s}$};
+    
+    \node (gm) at ($(caps.south)+(0,-0.5)$) [block, anchor=north] {$g_{m}$ \\ \footnotesize from settling};
+    \draw[-stealth] (caps) -- (gm);
+
+    \node(gm_id) at ($(gm.south east)+(0,-0.5)$) [anchor=north east, block, minimum width=6.25cm, text width=6cm] {$g_{m}/I_{D}$ \\ \footnotesize from $g_{m}/C_{gsn}$};
+    \draw[-stealth](gm.south) -- +(0,-0.5);
+    \draw[-stealth](lengt.south) -- +(0,-2);
+    \draw[-stealth](gm_id.west) -- +(-0.5,0) -- ($(lengt.west)+(-0.5,0)$) node[midway, left] {$\dfrac{g_{m}}{I_{D}}$} -- (lengt.west);
+
+    \node(width) at ($(gm_id.south)+(0,-0.5)$) [anchor=north, block, minimum width=6.25cm, text width=6cm] {$W$ \\ \footnotesize from $g_{m}/I_{D}$};
+    \draw[-stealth](gm_id.south) -- +(0,-0.5);
+    
+    \node(self_loading) at ($(width.south)+(0,-0.5)$) [anchor=north, block, minimum width=6.25cm, text width=6cm] {Self loading $C_{sl}$ \\ \footnotesize from just determined values};
+    \draw[-stealth](width.south) -- +(0,-0.5);
+    \draw[-stealth](self_loading.east) -- +(0.5,0) -- ($(caps.east)+(0.5,0)$) node[midway, right] {$C_{sl}$} -- (caps.east);
+
+    % \node(python) at ($(self_loading)+(0,-0.5)$) [anchor=north, block, minimum width=6.25cm, text width=6cm, dotted] {LTSpice simulation \newline \footnotesize through Python interface};
+\end{tikzpicture}

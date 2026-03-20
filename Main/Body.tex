@@ -1,0 +1,261 @@
+\section{Introduction}
+\IEEEPARstart{T}{he} circuit to optimize is given in \autoref{fig:circuit} and the specifications are given in \autoref{tab:specifications}. First an analytical small-signal analysis will be discussed, which was already partly discussed in the lecture. In the next section this will be used for the optimization approach, of which the results will be given after that. Finally, the MATLAB and LTSpice results will be compared. 
+
+\begin{figure}[ht!]
+    \centering
+    \input{Main/circuit.tex}
+    \caption{Schematic of the IGS with an active PMOS load and capacitive feedback network}
+    \label{fig:circuit}
+\end{figure}
+
+The closed loop gain should be achieved by tuning the value for $C_{F}$ together with $C_{Ftot}$ and $C_{s}$. The load capacitance $C_{L}$ is fixed by the fan-out to be the same as $C_{s}$. The input is assumed to be a step response with a value of $V_{step}=-10mV$.
+
+\begin{table}[ht!]
+    \caption{Specifications}
+    \input{Main/Specifications.tex}
+    \label{tab:specifications}
+\end{table}
+
+
+\begin{figure}[ht!]
+    \centering
+    \input{Main/circuit_ss.tex}
+    \caption{Small-signal circuit of \autoref{fig:circuit}}
+    \label{fig:circuit_ss}
+\end{figure}
+
+The small-signal circuit is given in \autoref{fig:circuit_ss}. The output of this circuit for a step response is given by:
+\begin{equation}
+    v_{o}(t)=\underbrace{-V_{step}\dfrac{C_{S}}{C_{Ftot}}}_{\text{ideal}}  \cdot \underbrace{\dfrac{L_{0}}{1+L_{0}}}_{\text{static}} \cdot \underbrace{\left(1-\exp{-\dfrac{t}{\tau}}\right)}_{\text{dynamic}}
+\end{equation}
+And the variables are given by:
+\begin{equation}
+    C_{Ftot}=C_{F}+C_{gd}^{(n)}
+\end{equation}
+The zero loop gain
+\begin{equation}
+    L_{0}=\beta g_{m}^{(n)} r_{ds}^{(n)} \vert \vert r_{ds}^{(p)} 
+\end{equation}
+Where the feedback factor is given by:
+\begin{equation}
+    \beta = \dfrac{C_{Ftot}}{C_{Ftot}+C_{s}+C_{gs}^{(n)}}
+\end{equation}
+And finally the time constant
+\begin{equation}
+    \label{eq:tau}
+    \tau = \dfrac{C_{Ltot}}{g_{m}\beta}
+\end{equation}
+Where the load capacitance is given by:
+\begin{equation}
+    C_{Ltot}=C_{db}^{(n)}+C_{L}+(1-\beta)C_{Ftot}+C_{db}^{(p)} + C_{gd}^{(p)}
+\end{equation}
+
+The noise consists of flicker and white noise of the nMOS and both pMOS transistors. 
+The gain of all noise sources is the same, save the factor $g_{mi}$ for the flicker noise.
+
+That gain is:
+\begin{equation}
+    H(s)\approx \dfrac{1}{g_{m1}\beta} \dfrac{1}{1+ s \tau}
+\end{equation}
+So the white noise from all sources is approximately:
+\begin{equation}
+    \overline{V_{o,\text{white}}}^{2} = 4kT \gamma (g_{m1}+g_{m2}+g_{m2}^{2}/g_{m3})H^{2}(s)\;[V^{2}/Hz]
+\end{equation}
+And the flicker noise from all sources is approximately:
+\begin{equation}
+    \overline{V_{o,\text{1/f}}}^{2} = \sum\limits_{i=1}^{3} g^{2}(i)\dfrac{K_{fi}}{C_{oxi}L_{i}^{2}  \cdot (I_{Di}/W_{i})}\dfrac{1}{f} H^{2}(s)\;[V^{2}/Hz]
+\end{equation}
+Where $g(1)=g_{m1}$ and $g(2)=g(3) = g_{m2}$. Since flicker noise is quite difficult to model and from the simulations it turns out is not that relevant to the total noise rms, it is left out.
+
+Then the integrated noise over infinite bandwidth is given by (even though asked integrated noise is over 10 Hz to 10GHz, but this compensates a bit for the missing 1/f noise):
+\begin{equation}
+    \begin{aligned}
+        \overline{V_{n,rms}}^{2}&= \dfrac{\pi}{2} \cdot \dfrac{p}{2\pi} \cdot \overline{V_{o,\text{white}}(0)}^{2} \\ 
+        &= \dfrac{kT\gamma}{\beta C_{L\text{tot}}}  \cdot \left(1 + \dfrac{g_{m2}}{g_{m1}}+\dfrac{g_{m2}^{2}}{g_{m1}g_{m3}}\right) \\ 
+        &\approx \dfrac{kT\gamma}{\beta C_{L\text{tot}}}  \cdot \left(1 + 2\dfrac{g_{m2}}{g_{m1}}\right) = \dfrac{kT\gamma}{\beta C_{L \text{tot}}}\alpha
+    \end{aligned}
+\end{equation}
+
+\section{Optimization approach}
+\subsection{Background information}
+In the next section, every variable that is red is a fixed variable. Fixed by specifications (like $\textcolor{red}{G}$) or fixed in general (like $\textcolor{red}{T}$). Every green variable is a design parameter, for example $\textcolor{green}{\alpha}$ which gives:
+\begin{equation}
+    \begin{aligned}
+        g_{m2}=\dfrac{g_{m1}}{2}(\textcolor{green}{\alpha} - 1), g_{m1}=\dfrac{C_{L\text{tot}}}{\beta\textcolor{red}{\tau}} \\ 
+        C_{L\text{tot}} = \dfrac{\textcolor{red}{kT\gamma}}{\textcolor{red}{\overline{V_{n,\text{rms}}^{2}}} \beta}\textcolor{green}{\alpha}
+    \end{aligned}
+\end{equation}
+And the feedback factor ${\beta}$ is given by the design parameters $\textcolor{green}{CR}$ and specification $\textcolor{red}{G}$:
+\begin{equation}
+    \begin{aligned}
+        {\beta} = \dfrac{C_{F\text{tot}}}{C_{F\text{tot}}+C_{s}+C_{gs}^{(n)}} = \dfrac{1}{(1+\textcolor{red}{G})(1+\textcolor{green}{CR})} \\ 
+        \textcolor{green}{CR}=\dfrac{C_{gs}^{(n)}}{C_{s}+C_{F\text{tot}}}
+    \end{aligned}
+\end{equation}
+Where the total feedback capacitance can be determined from the following:
+\begin{equation}
+    \begin{aligned}
+        C_{L\text{tot}}&=C_{db}^{(n)}+C_{L}+(1-\beta)C_{Ftot}+C_{db}^{(p)} + C_{gd}^{(p)} \\ 
+        C_{L\text{tot}}&=C_{\text{self-loading}} + \dfrac{C_{L}}{C_{F\text{tot}}}C_{F\text{tot}} + (1-\beta)C_{F\text{tot}} \\ 
+        C_{F\text{tot}}&=\dfrac{C_{L\text{tot}}-C_{\text{self-loading}}}{\textcolor{red}{FO}  \cdot \textcolor{red}{G} + (1-\beta)}
+    \end{aligned}
+\end{equation}
+From which all capacitances can simply be determined:
+\begin{equation}
+    \begin{cases}
+        C_{s}=\textcolor{red}{G} C_{F\text{tot}} \\ 
+        C_{L}=\textcolor{red}{FO} \cdot C_{S} \\ 
+        C_{gs}^{(n)} = \textcolor{green}{CR}(C_{s}+C_{F\text{tot}})
+    \end{cases}
+\end{equation}
+
+The self-loading is initially zero, and can then be determined from the output of the code to iterate. From all of these equations the circuit parameters can be determined:
+\begin{equation}
+    \begin{aligned}
+        W_{n}= \dfrac{I_{D}}{J_{D}}, \text{with } I_{D}=\dfrac{g_{m1}}{(g_{m1}/I_{D})} \\ 
+        \dfrac{g_{m1}}{I_{D}}=f^{(n)}_{g_{m1}/I_{D}}\left(\dfrac{g_{m1}}{C_{gs}^{(n)}}, L_{n}\right) \\ 
+        \dfrac{I_{D}}{W_{n}}=f^{(n)}_{I_{D}/W_{n}}\left( \dfrac{g_{m1}}{I_{D}},L_{n} \right)
+    \end{aligned}
+\end{equation}
+And the width of the pMOS transistors can be determined from the earlier determined relationship between $g_{m1}$ and $g_{m2}$ and just determined $I_{D}$:
+\begin{equation}
+    \dfrac{I_{D}}{W_{p}} = f^{(p)}_{I_{D}/W_{p}}\left(\dfrac{g_{m2}}{I_{D}},L_{p}\right)
+\end{equation}
+Where the length is chosen from the static gain error according to the following derivation:
+\begin{equation}
+    \begin{aligned}
+        &L_{0}=\dfrac{1-\textcolor{red}{\epsilon_{s}}}{\textcolor{red}{\epsilon_{s}}}=\beta g_{m}^{(n)}r_{ds}^{(n)}\vert\vert r_{ds}^{(p)} \\ 
+        &\dfrac{g_{ds}^{(n)}}{g_{m}^{(n)}}+\dfrac{g_{ds}^{(p)}}{g_{m}^{(n)}} = \dfrac{\beta}{L_{0}}
+    \end{aligned}
+\end{equation}
+Introducing the new design parameter $\textcolor{green}{\zeta}$ that determines the ratio of the output resistance of the nMOS and pMOS such that:
+\begin{equation}
+    \begin{cases}
+        \dfrac{g_{m}^{(n)}}{g_{ds}^{(n)}} = \dfrac{L_{0}}{\textcolor{green}{\zeta}\beta} \\ 
+        \dfrac{g_{m}^{(p)}}{g_{ds}^{(p)}} = \dfrac{g_{m}^{(p)}}{g_{m}^{(n)}}\dfrac{L_{0}}{(1-\textcolor{green}{\zeta})\beta}, \dfrac{g_{m}^{(p)}}{g_{m}^{(n)}}=\dfrac{\alpha - 1}{2} \\ 
+    \end{cases}
+\end{equation}
+According to the square law, the intrinsic gain is given independent of $W$:
+\begin{equation}
+    \dfrac{g_{m}}{g_{ds}}=\dfrac{2L}{\lambda'V_{GT}}
+\end{equation}
+So guessing $g_{m}/{I_{D}}$ and then tuning $L$ until the right $g_{m}/g_{ds}$ is achieved according to the static error specification:
+\begin{equation}
+    L = f_{g_{m}/I_{ds}}^{-1}\left(\dfrac{g_{m}}{g_{ds}}, \dfrac{g_{m}}{I_{D}}\right)
+\end{equation}
+
+\subsection{Strategy}
+These equations can directly be used in the order that they are laid out to determine most of the variables. This is also given in \autoref{fig:flowchart}. However, this leaves the three design parameters $\alpha, CR, \zeta$, noise factor $\gamma$ and self-loading undetermined. $\gamma$ was determined by varying the variable until the result of MATLAB was in accordance with the LTSpice simulation. 
+\begin{figure}[h!]
+    \centering 
+    \input{Main/Flowchart.tex}
+    \caption{Flowchart of the design strategy as described in the section. The arrows feeding back are from iterations, and $W,L,g_{m},\dots$ all indicate the calculation for both the nMOS and pMOS}
+    \label{fig:flowchart}
+\end{figure}
+
+\begin{figure*}[ht!]
+    \centering
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Code/area_CR.pdf}
+        \caption{The area for different values of CR and alpha}
+        \label{fig:}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Code/current_CR.pdf}
+        \caption{Current for different values of CR and alpha}
+        \label{fig:}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Code/area_zeta.pdf}
+        \caption{The area for different values of zeta and alpha}
+        \label{fig:}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Code/current_zeta.pdf}
+        \caption{Current for different values of zeta and alpha}
+        \label{fig:}
+    \end{subfigure}
+    \caption{Variation of CR and alpha for optimization. For every point in the graph the specifications are reached.}
+    \label{fig:optimization}
+\end{figure*}
+
+A similar method was used to fix errors with the time delay. The time delay of the actual simulation is shorter than what \autoref{eq:tau} predicts. The reason for that is that the $V_{DS}$ over $M_{3}$ is higher than over $M_{2}$, making the current higher than the current source through the main branch due to channel length modulation. 
+This can be fixed through an analysis, but a way simpler solution (that works for the general case) is designing for an time constant that is $17.5\%$ higher. 
+
+The self-loading is not an issue by just running the MATLAB function several times with the previous output. \\ 
+
+
+The design parameters were determined through the graphs of \autoref{fig:optimization}. For all of the lines shown in the figures, the specifications (except for current obviously) are reached. From them, the optimum value for the lowest current and lowest area can be determined. The last step was taking those optimum values and lowering the noise until $I_{D}=500 \mu A$ to optimize the dynamic range given by:
+\begin{equation}
+    DR = \dfrac{1}{2}\left(\dfrac{V_{DD}-2/(g_{m1}/I_{D}) - 2/(g_{m2}/I_{D})}{2}\right)^{2}/\overline{V_{n}^{2}}
+\end{equation}
+
+\section{Result}
+\subsection{Result}
+From the design graphs the optimum value can be seen to be $CR=0.1, \alpha=1.5, \zeta=0.75$, for which the LTSpice result is in \autoref{fig:results}.
+An extended table of the results is shown in \autoref{fig:settling_transient}, \ref{fig:dynamic_error} and \ref{fig:circuit_noise}. From the table it is clear that the specifications have been hit within a very strict range without any tinkering of the variables in LTSpice itself. The MATLAB simulation directly gives the correct (specification) values within 1.75\%.
+The design graphs in the figures are directly from the widths and lengths of the MATLAB code. 
+\vspace{-1em}
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Code/Circuit_tran.pdf}
+    \caption{Transient response for $CR=0.1, \alpha=1.5, \zeta=0.75$}
+    \label{fig:settling_transient}
+\end{figure}
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Code/Circuit_tran_error.pdf}
+    \caption{Dynamic error with settling time for $CR=0.1, \alpha=1.5, \zeta=0.75$}
+    \label{fig:dynamic_error}
+\end{figure}
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Code/Circuit_noise.pdf}
+    \caption{Noise and its integral for $CR=0.1, \alpha=1.5, \zeta=0.75$}
+    \label{fig:circuit_noise}
+\end{figure}
+
+
+
+\subsection{Why the optimum values are the optimum values}
+From the graphs in \autoref{fig:results} the optimum values are clear, but this does not show why this is the case from the underlying physics. The feedback factor is inversely proportional to $CR$. Therefore small $CR$ improves the time constant $\tau \propto {1}/{\beta} \propto CR$ and noise $\overline{V_{n}^{2}}\propto 1/\beta \propto CR$. 
+However $CR$ is proportional to the gate source capacitance, which is related to the $g_{m}/I_{D}$ value and through that the width. A higher width means a lower time constant (since the self-loading is higher). 
+
+Factor $\alpha$ determines the $g_{m2}/g_{m1}$-ratio, which should be as low as possible to reduce the noise. It can not be too low, since then the length of the pMOS transistor is too small. The same reasoning can be applied between the ratio of the output resistance of the nMOS and pMOS determined by $\zeta$. 
+
+\section{Comparison discussion}
+\begin{table*}[hb!]
+    \caption{Comparison of the obtained results using the Matlab script with the simulation using Spice}
+    \input{Main/Obtained_results.tex}
+    \label{tab:Obtained_results}
+\end{table*}
+
+The MATLAB and LTSpice values are very much in line. Although the differences have been already shortly spoken over the whole analysis, the main differences arise from four issues:
+\begin{enumerate}
+    \item Constant small-signal parameter assumption;
+    \item Biasing assumption;
+    \item Independent $W$ assumption;
+    \item Noise assumptions ($1/f$ and $\gamma$).
+\end{enumerate}
+The whole analysis assumes that the small-signal parameters hold for an entire range of inputs. However, by definition those parameters are linearized around the selected bias point. 
+This bias point also has some issues, since the output voltage is not always exactly $0.6V$, as is used by the self-loading calculation. 
+
+To calculate the length the static error and through that the transconductance efficiency $g_{m}/g_{ds}$ is used. This is done using the lookup table before the width is determined. This therefore assumes that the width does not influence these values. This is almost completely true, but not entirely. There are more situations with a similar issue. However, this variation is so small that it will have no practical effect. 
+
+Lastly, the $1/f$-noise is completely ignored and the white noise is taken over $0 \to \infty$. Both of these factors are compensated for by finding a good value for $\gamma$. This works pretty good (as evidenced by the results), but is not a perfect model. \\ 
+
+The noise is not due to self-loading, since although for calculating the $C_{F}$ capacitance and the channel length $L_{n,p}$, you need the final values for $C_{L\text{tot}}=\dots + C_{db}^{(n)}+C_{db}^{(p)}+C_{gd}^{(p)}$ and $g_{m}/I_{D}$. 
+This is not possible, but through iteration you reduce the initial guess and the final value. For seven iterations, there is no difference between the two and therefore does not contribute to errors. 
+
+As already discussed briefly, due to channel length modulation the current through the two branches is not exactly equal. Although this is not modelled analytically, it is compensated for in the general scenario by increasing the settling time by a constant. 
+
+\section{Code}
+Code is provided separately. It consists of \texttt{runner.py} (interface to run LTSpice), \texttt{Code/optimization.m} ($g_{m}/I_{D}$-method), \texttt{Code/look\_up.m} (lookup tables), \texttt{Code/ieee\_style\_matlab.m} (graph style) and \texttt{Code/circuit.asc} (LTSpice circuit).
+
+Also needs raw lookup table data (\texttt{Code/180nch.mat} and \texttt{Code/180pch.mat}) and HSpice model (\texttt{et4252\_hspice.sp}).
