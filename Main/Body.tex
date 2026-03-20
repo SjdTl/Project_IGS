@@ -198,8 +198,8 @@ The design parameters were determined through the graphs of \autoref{fig:optimiz
 
 \section{Result}
 \subsection{Result}
-From the design graphs the optimum value can be seen to be $CR=0.1, \alpha=1.5, \zeta=0.75$, for which the LTSpice result is in \autoref{fig:results}.
-An extended table of the results is shown in \autoref{fig:settling_transient}, \ref{fig:dynamic_error} and \ref{fig:circuit_noise}. From the table it is clear that the specifications have been hit within a very strict range without any tinkering of the variables in LTSpice itself. The MATLAB simulation directly gives the correct (specification) values within 1.75\%.
+From the design graphs the optimum value can be seen to be $CR=0.1, \alpha=1.5, \zeta=0.75$, for which the LTSpice result is in in \autoref{fig:settling_transient}, \ref{fig:dynamic_error} and \ref{fig:circuit_noise}.
+An extended table of the results is shown in \autoref{tab:Obtained_results}. From the table it is clear that the specifications have been hit within a very strict range without any tinkering of the variables in LTSpice itself. The MATLAB simulation directly gives the correct (specification) values within 1.75\%.
 The design graphs in the figures are directly from the widths and lengths of the MATLAB code. 
 \vspace{-1em}
 \begin{figure}[ht!]
@@ -224,11 +224,12 @@ The design graphs in the figures are directly from the widths and lengths of the
 
 
 \subsection{Why the optimum values are the optimum values}
-From the graphs in \autoref{fig:results} the optimum values are clear, but this does not show why this is the case from the underlying physics. The feedback factor is inversely proportional to $CR$. Therefore small $CR$ improves the time constant $\tau \propto {1}/{\beta} \propto CR$ and noise $\overline{V_{n}^{2}}\propto 1/\beta \propto CR$. 
+From the graphs in \autoref{fig:optimization} the optimum values are clear, but this does not show why this is the case from the underlying physics. The feedback factor is inversely proportional to $CR$. Therefore small $CR$ improves the time constant $\tau \propto {1}/{\beta} \propto CR$ and noise $\overline{V_{n}^{2}}\propto 1/\beta \propto CR$. 
 However $CR$ is proportional to the gate source capacitance, which is related to the $g_{m}/I_{D}$ value and through that the width. A higher width means a lower time constant (since the self-loading is higher). 
 
 Factor $\alpha$ determines the $g_{m2}/g_{m1}$-ratio, which should be as low as possible to reduce the noise. It can not be too low, since then the length of the pMOS transistor is too small. The same reasoning can be applied between the ratio of the output resistance of the nMOS and pMOS determined by $\zeta$. 
 
+The nMOS is pushed towards subthreshold to maximize transconductance, while the pMOS is in strong inversion to minimize noise. Although this reduces the voltage swing, the reduced noise makes up for it to still maximize the dynamic range.
 \section{Comparison discussion}
 \begin{table*}[hb!]
     \caption{Comparison of the obtained results using the Matlab script with the simulation using Spice}
@@ -250,12 +251,9 @@ To calculate the length the static error and through that the transconductance e
 
 Lastly, the $1/f$-noise is completely ignored and the white noise is taken over $0 \to \infty$. Both of these factors are compensated for by finding a good value for $\gamma$. This works pretty good (as evidenced by the results), but is not a perfect model. \\ 
 
-The noise is not due to self-loading, since although for calculating the $C_{F}$ capacitance and the channel length $L_{n,p}$, you need the final values for $C_{L\text{tot}}=\dots + C_{db}^{(n)}+C_{db}^{(p)}+C_{gd}^{(p)}$ and $g_{m}/I_{D}$. 
-This is not possible, but through iteration you reduce the initial guess and the final value. For seven iterations, there is no difference between the two and therefore does not contribute to errors. 
-
-As already discussed briefly, due to channel length modulation the current through the two branches is not exactly equal. Although this is not modelled analytically, it is compensated for in the general scenario by increasing the settling time by a constant. 
+The further difference is not due to self-loading, since although for calculating the $C_{F}$ capacitance and the channel length $L_{n,p}$, you need the final values for $C_{L\text{tot}}=\dots + C_{db}^{(n)}+C_{db}^{(p)}+C_{gd}^{(p)}$ and $g_{m}/I_{D}$, through iteration there is no difference between the guess and actual value. As already discussed briefly, due to channel length modulation the current through the two branches is not exactly equal. Although this is not modelled analytically, it is compensated for in the general scenario by increasing the settling time by a constant. 
 
 \section{Code}
-Code is provided separately and on \href{https://github.com/SjdTl/Project_IGS}{\textcolor{blue}{Github}}. It consists of \texttt{runner.py} (interface to run LTSpice), \texttt{Code/optimization.m} ($g_{m}/I_{D}$-method), \texttt{Code/look\_up.m} (lookup tables), \texttt{Code/ieee\_style\_matlab.m} (graph style) and \texttt{Code/circuit.asc} (LTSpice circuit).
+Code is provided separately and on \href{https://github.com/SjdTl/Project_IGS}{\textcolor{blue}{Github}}. It consists of \texttt{runner.py} (interface to run LTSpice), \texttt{optimization.m} ($g_{m}/I_{D}$-method), \texttt{look\_up.m} (lookup tables), \texttt{ieee\_style\_matlab.m} (graph style) and \texttt{circuit.asc} (LTSpice circuit).
 
-Also needs raw lookup table data (\texttt{Code/180nch.mat} and \texttt{Code/180pch.mat}) and HSpice model (\texttt{et4252\_hspice.sp}).
+Also needs raw lookup table data (\texttt{180nch.mat} and \texttt{180pch.mat}) and HSpice model (\texttt{et4252\_hspice.sp}).

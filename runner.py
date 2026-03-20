@@ -345,6 +345,6 @@ if __name__ == "__main__":
         evaluate_all(filename="Circuit", Cf=Cf, Cs=Cs, CL=CL, Id=Id, Wn=Wn, Ln=Ln, Wp=Wp, Lp=Lp)
     else:
         ## Spice Simulated Value (direct)
-        evaluate_all(filename="Circuit", Cf=0.901955, Cs=2.0136, CL=2.0136, Id=500.753, Wn=216.638, Ln=0.218603, Wp=28.6718, Lp=0.270314)
+        # evaluate_all(filename="Circuit", Cf=0.901955, Cs=2.0136, CL=2.0136, Id=500.753, Wn=216.638, Ln=0.218603, Wp=28.6718, Lp=0.270314)
         ## Spice Simulated Value (optimized)
-        # evaluate_all(filename="Circuit", Cf=0.901955, Cs=2.018, CL=1.99, Id=500, Wn=216.638, Ln=0.218603, Wp=28.68, Lp=0.270314)
+        evaluate_all(filename="Circuit", Cf=0.901955, Cs=2.018, CL=1.99, Id=500, Wn=216.638, Ln=0.218603, Wp=28.68, Lp=0.270314)
